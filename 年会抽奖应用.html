@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>辉光科技2026年会抽奖</title>
+<script src="https://image.uc.cn/s/uae/g/3n/mos-production/cdn.jsdelivr.net/npm/canvas-confetti/1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+        /* --- 基础设置 (Apple 极简风格) --- */
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --red: #ff3b30;
+            --green: #34c759;
+            --orange: #ff9500;
+            --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- 头部 Logo 区 --- */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .company-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .round-info {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--red);
+        }
+
+        /* --- 奖品展示区 --- */
+        .prize-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .prize-image {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .prize-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .prize-desc {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* --- 抽奖核心区 --- */
+        .lottery-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .slot-box {
+            width: 140px;
+            height: 80px;
+            background: #f5f5f7;
+            border: 1px solid #e5e5ea;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .slot-box.rolling {
+            background: #e5e5ea;
+            animation: pulse 1.2s infinite ease-in-out;
+            color: var(--text-secondary);
+        }
+
+        .slot-box.winner {
+            background: linear-gradient(135deg, #fff5f5, #ffebeb);
+            border-color: var(--red);
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- 控制按钮区 --- */
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-start {
+            background-color: var(--red);
+            color: white;
+        }
+
+        .btn-stop {
+            background-color: var(--green);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:not(:disabled):active {
+            transform: scale(0.96);
+        }
+
+        /* --- 中奖展示区 --- */
+        .winner-display {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 16px;
+            background: #f5f5f7;
+            width: 100%;
+            max-width: 600px;
+            display: none;
+        }
+
+        .winner-title {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: var(--red);
+        }
+
+        .winner-names {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .winner-prize {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        /* --- 完成提示 --- */
+        .completion-message {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--orange);
+            margin-top: 30px;
+            display: none;
+        }
+
+        /* --- 响应式调整 --- */
+        @media (max-width: 768px) {
+            .slot-box {
+                width: 120px;
+                height: 70px;
+                font-size: 18px;
+            }
+            
+            .btn {
+                padding: 12px 24px;
+                font-size: 16px;
+            }
+            
+            .prize-name {
+                font-size: 20px;
+            }
+            
+            .winner-names {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .slot-box {
+                width: 100px;
+                height: 60px;
+                font-size: 16px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 头部 Logo -->
+<div class="header">
+<div class="logo-container">
+<img alt="辉光科技Logo：抽象对称图形，中心为橙色简化人形（双臂上扬呈“T”字），头部被绿色四叶草环绕，背景黑色" class="company-logo" src="https://agent.qianwen.com/mos/a19e0e668c794bce9bfdc7ac4f0eccd1/47075722e866850967d690bd64949497"/>
+</div>
+<div class="round-info" id="roundInfo">第1轮抽奖（剩余25人）</div>
+</div>
+<!-- 奖品展示区 -->
+<div class="prize-section">
+<img alt="千手觀音聖像：金色多臂观音立像，背景为金色光环，庄严宗教艺术风格" class="prize-image" id="prizeImage" src="https://agent.qianwen.com/mos/a19e0e668c794bce9bfdc7ac4f0eccd1/2fa8168828fa32815e1f86d9a6ddeca9"/>
+<div class="prize-name" id="prizeName">千手觀音聖像</div>
+<div class="prize-desc" id="prizeDesc">第1轮奖品 · 抽取5人</div>
+</div>
+<!-- 抽奖核心区 -->
+<div class="lottery-container" id="lotteryContainer">
+<!-- 槽位将通过JS动态生成 -->
+</div>
+<!-- 控制按钮 -->
+<div class="controls">
+<button class="btn btn-start" id="startBtn">开始</button>
+<button class="btn btn-stop" disabled="" id="stopBtn">停止</button>
+</div>
+<!-- 中奖展示区 -->
+<div class="winner-display" id="winnerDisplay">
+<div class="winner-title">恭喜以下同事中奖！</div>
+<div class="winner-names" id="winnerNames"></div>
+<div class="winner-prize" id="winnerPrize"></div>
+</div>
+<!-- 完成提示 -->
+<div class="completion-message" id="completionMessage">所有奖项已抽取完毕</div>
+<script>
+        // 员工名单
+        const employeeList = [
+            "王伟", "李芳", "张强", "刘艳", "陈明", "杨洋", "赵军", "黄洁", "周勇", "吴静",
+            "徐磊", "孙悦", "马超", "朱婷", "胡峰", "郭涵", "罗军", "高琳", "林涛", "何霞",
+            "郑凯", "梁爽", "谢宇", "宋茜", "唐龙"
+        ];
+
+        // 轮次配置
+        const rounds = [
+            {
+                round: 1,
+                count: 5,
+                prizeName: "千手觀音聖像",
+                prizeImage: "https://agent.qianwen.com/mos/a19e0e668c794bce9bfdc7ac4f0eccd1/2fa8168828fa32815e1f86d9a6ddeca9",
+                prizeAlt: "千手觀音聖像：金色多臂观音立像，背景为金色光环，庄严宗教艺术风格"
+            },
+            {
+                round: 2,
+                count: 3,
+                prizeName: "小霸王學習機",
+                prizeImage: "https://agent.qianwen.com/mos/a19e0e668c794bce9bfdc7ac4f0eccd1/c1d8bcdd019c749793f7c132dbabd9dd",
+                prizeAlt: "小霸王學習機：红白配色主机，正面印有“小霸王”标志和“VIDEO GAME SYSTEM”字样，附带手柄"
+            },
+            {
+                round: 3,
+                count: 1,
+                prizeName: "imac",
+                prizeImage: "https://agent.qianwen.com/mos/a19e0e668c794bce9bfdc7ac4f0eccd1/01dc2288160e5958b37dfaf1f9c620f6",
+                prizeAlt: "iMac：一体式电脑，屏幕显示海岛风景壁纸，置于简洁环境中"
+            }
+        ];
+
+        // 状态管理
+        let currentRoundIndex = 0;
+        let isRolling = false;
+        let rollingInterval = null;
+        let availableEmployees = [...employeeList];
+        let winnersByRound = [];
+
+        // DOM 元素
+        const roundInfoEl = document.getElementById('roundInfo');
+        const prizeImageEl = document.getElementById('prizeImage');
+        const prizeNameEl = document.getElementById('prizeName');
+        const prizeDescEl = document.getElementById('prizeDesc');
+        const lotteryContainerEl = document.getElementById('lotteryContainer');
+        const startBtnEl = document.getElementById('startBtn');
+        const stopBtnEl = document.getElementById('stopBtn');
+        const winnerDisplayEl = document.getElementById('winnerDisplay');
+        const winnerNamesEl = document.getElementById('winnerNames');
+        const winnerPrizeEl = document.getElementById('winnerPrize');
+        const completionMessageEl = document.getElementById('completionMessage');
+
+        // 初始化页面
+        function initPage() {
+            updateRoundInfo();
+            renderLotterySlots();
+            updatePrizeInfo();
+        }
+
+        // 更新轮次信息
+        function updateRoundInfo() {
+            const currentRound = rounds[currentRoundIndex];
+            roundInfoEl.textContent = `第${currentRound.round}轮抽奖（剩余${availableEmployees.length}人）`;
+        }
+
+        // 渲染抽奖槽位
+        function renderLotterySlots() {
+            lotteryContainerEl.innerHTML = '';
+            const slotCount = rounds[currentRoundIndex].count;
+            
+            for (let i = 0; i < slotCount; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'slot-box';
+                slot.textContent = '???';
+                lotteryContainerEl.appendChild(slot);
+            }
+        }
+
+        // 更新奖品信息
+        function updatePrizeInfo() {
+            const currentRound = rounds[currentRoundIndex];
+            prizeImageEl.src = currentRound.prizeImage;
+            prizeImageEl.alt = currentRound.prizeAlt;
+            prizeNameEl.textContent = currentRound.prizeName;
+            prizeDescEl.textContent = `第${currentRound.round}轮奖品 · 抽取${currentRound.count}人`;
+        }
+
+        // 开始滚动
+        function startRolling() {
+            if (isRolling) return;
+            
+            isRolling = true;
+            startBtnEl.disabled = true;
+            stopBtnEl.disabled = false;
+            
+            const slots = document.querySelectorAll('.slot-box');
+            slots.forEach(slot => slot.classList.add('rolling'));
+            
+            // 快速滚动效果
+            rollingInterval = setInterval(() => {
+                slots.forEach(slot => {
+                    if (availableEmployees.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * availableEmployees.length);
+                        slot.textContent = availableEmployees[randomIndex];
+                    }
+                });
+            }, 80);
+        }
+
+        // 停止滚动并确定中奖者
+        function stopRolling() {
+            if (!isRolling) return;
+            
+            isRolling = false;
+            clearInterval(rollingInterval);
+            startBtnEl.disabled = true;
+            stopBtnEl.disabled = true;
+            
+            const slots = document.querySelectorAll('.slot-box');
+            const currentRound = rounds[currentRoundIndex];
+            const winners = [];
+            
+            // 随机选择中奖者（确保不重复）
+            for (let i = 0; i < currentRound.count; i++) {
+                if (availableEmployees.length === 0) break;
+                const randomIndex = Math.floor(Math.random() * availableEmployees.length);
+                winners.push(availableEmployees[randomIndex]);
+                availableEmployees.splice(randomIndex, 1);
+            }
+            
+            winnersByRound.push(winners);
+            
+            // 显示中奖结果
+            setTimeout(() => {
+                slots.forEach((slot, index) => {
+                    slot.classList.remove('rolling');
+                    if (winners[index]) {
+                        slot.textContent = winners[index];
+                        slot.classList.add('winner');
+                    }
+                });
+                
+                // 显示中奖信息
+                showWinners(winners, currentRound.prizeName);
+                
+                // 触发礼花特效
+                triggerConfetti();
+                
+                // 准备下一轮或结束
+                setTimeout(() => {
+                    if (currentRoundIndex < rounds.length - 1) {
+                        // 进入下一轮
+                        currentRoundIndex++;
+                        setTimeout(() => {
+                            initPage();
+                            startBtnEl.disabled = false;
+                        }, 2000);
+                    } else {
+                        // 所有轮次完成
+                        completionMessageEl.style.display = 'block';
+                    }
+                }, 3000);
+            }, 500);
+        }
+
+        // 显示中奖信息
+        function showWinners(winners, prizeName) {
+            winnerNamesEl.textContent = winners.join('、');
+            winnerPrizeEl.textContent = `获得 ${prizeName}！`;
+            winnerDisplayEl.style.display = 'block';
+        }
+
+        // 触发礼花特效
+        function triggerConfetti() {
+            const colors = ['#ff9500', '#ff3b30', '#34c759']; // 橙、红、绿
+            
+            confetti({
+                particleCount: 150,
+                angle: 60,
+                spread: 80,
+                origin: { x: 0.2, y: 0.8 },
+                colors: colors
+            });
+            
+            confetti({
+                particleCount: 150,
+                angle: 120,
+                spread: 80,
+                origin: { x: 0.8, y: 0.8 },
+                colors: colors
+            });
+            
+            // 中央礼花
+            confetti({
+                particleCount: 200,
+                startVelocity: 30,
+                spread: 360,
+                origin: { x: 0.5, y: 0.5 },
+                colors: colors
+            });
+        }
+
+        // 事件监听
+        startBtnEl.addEventListener('click', startRolling);
+        stopBtnEl.addEventListener('click', stopRolling);
+
+        // 初始化
+        initPage();
+    </script>
+</body>
+</html>
